@@ -3,6 +3,8 @@ import 'dotenv/config';
 import React from 'react';
 import {render} from 'ink';
 import App from './app.js';
+import {QueryClient, QueryClientProvider} from '@tanstack/react-query';
+const queryClient = new QueryClient();
 
 // const cli = meow(
 // 	`
@@ -23,4 +25,8 @@ import App from './app.js';
 // 	},
 // );
 
-render(<App />);
+render(
+	<QueryClientProvider client={queryClient}>
+		<App />
+	</QueryClientProvider>,
+);

@@ -1,25 +1,22 @@
 import React from 'react';
 import {Text, useInput} from 'ink';
 import {TextInput} from '@inkjs/ui';
-import {
-	QueryClient,
-	QueryClientProvider,
-	useMutation,
-} from '@tanstack/react-query';
+import {useMutation} from '@tanstack/react-query';
 import VideoList from './VideoList.js';
+import {YT} from './types.js';
 
 const PAGES = ['search', 'result'] as const;
 type Pages = (typeof PAGES)[number];
-const queryClient = new QueryClient();
 
 const onsubmit = async (value: string) => {
 	const res = await fetch(
-		`https://www.googleapis.com/youtube/v3/search?key=${process.env['YOUTUBE_API_KEY']}&part=snippet&q=${value}&type=video`,
+		`https://www.googleapis.com/youtube/v3/search?key=${process.env['YOUTUBE_API_KEY']}&part=snippet&q=${value}&type=video&maxResults=24`,
 		{
 			method: 'GET',
 		},
 	);
-	return res.json();
+	const json = await res.json();
+	return json as YT;
 };
 
 export default function App() {
@@ -31,22 +28,22 @@ export default function App() {
 		}
 	});
 
-	const {data, isPending} = useMutation({
+	const {data, isPending, mutate} = useMutation({
 		mutationFn: onsubmit,
 		onSuccess: data => {
-			console.log(data);
+			// console.log(data);
 			setPage('result');
 		},
 	});
 
 	return (
-		<QueryClientProvider client={queryClient}>
+		<>
 			{page === 'search' && (
 				<Text>
-					search! <TextInput onSubmit={onsubmit} />
+					search! <TextInput onSubmit={value => mutate(value)} />
 				</Text>
 			)}
-			{page === 'result' && <VideoList />}
-		</QueryClientProvider>
+			{page === 'result' && data && <VideoList data={data} />}
+		</>
 	);
 }
