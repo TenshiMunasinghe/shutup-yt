@@ -3,20 +3,16 @@ import {Text, useInput} from 'ink';
 import {TextInput} from '@inkjs/ui';
 import {useMutation} from '@tanstack/react-query';
 import VideoList from './VideoList.js';
-import {YT} from './types.js';
+import {Innertube} from 'youtubei.js';
 
 const PAGES = ['search', 'result'] as const;
 type Pages = (typeof PAGES)[number];
 
+const innertube = await Innertube.create(/* options */);
+
 const onsubmit = async (value: string) => {
-	const res = await fetch(
-		`https://www.googleapis.com/youtube/v3/search?key=${process.env['YOUTUBE_API_KEY']}&part=snippet&q=${value}&type=video&maxResults=24`,
-		{
-			method: 'GET',
-		},
-	);
-	const json = await res.json();
-	return json as YT;
+	const res = await innertube.search(value);
+	return res;
 };
 
 export default function App() {
@@ -31,7 +27,6 @@ export default function App() {
 	const {data, isPending, mutate} = useMutation({
 		mutationFn: onsubmit,
 		onSuccess: data => {
-			// console.log(data);
 			setPage('result');
 		},
 	});
